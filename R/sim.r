@@ -100,13 +100,19 @@ sim_core <- function( fit , data , post , vars , n , refresh=0 , replace=list() 
         # get linear model values from link
         # don't flatten result, so we end up with a named list, even if only one element
         # need to insert already-simulated vars here - should have happened at bottom of this loop
-        pred <- link( fit , data=data , n=n , post=post , flatten=FALSE , refresh=refresh , replace=replace , debug=debug , ... )
+        # ulam models without linear models have no link functions, so the
+        # likelihood uses the posterior draws of its parameters directly
+        if ( inherits( fit , "ulam" ) && length( fit@formula_parsed$link_funcs )==0 ) {
+            pred <- list()
+        } else {
+            pred <- link( fit , data=data , n=n , post=post , flatten=FALSE , refresh=refresh , replace=replace , debug=debug , ... )
+        }
 
         for ( s in 1:n ) {
             # build environment
             # extract s-th sample case calculations
             elm <- list()
-            for ( j in 1:length(pred) ) {
+            for ( j in seq_along(pred) ) {
                 elm[[j]] <- pred[[j]][s,]
             }
             names(elm) <- names(pred)
