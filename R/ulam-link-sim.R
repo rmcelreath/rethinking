@@ -27,7 +27,7 @@ link_ulam <- function( fit , data , post , flatten=TRUE , symbols , ... ) {
     if ( missing(post) ) post <- extract.samples(fit)
 
     # how many link functions?
-    if ( !is.null(fit@formula_parsed$link_funcs) ) {
+    if ( length(fit@formula_parsed$link_funcs) > 0 ) {
         n_links <- length( fit@formula_parsed$link_funcs )
     } else {
         stop( "No link functions found. Maybe there were no linear models in the formula list?" )
@@ -227,6 +227,8 @@ sim_ulam_new <- function( fit , data , post , vars , variable , n=1000 , replace
     
     if ( missing(post) ) {
         post <- extract.samples(fit,n=n)
+        # sim_core uses the first n draws, so n cannot exceed the number of draws
+        n <- min( n , NROW(post[[1]]) )
     } else {
         n <- dim(post[[1]])[1]
         if ( is.null(n) ) n <- length(post[[1]])
@@ -253,6 +255,6 @@ sim_ulam_new <- function( fit , data , post , vars , variable , n=1000 , replace
 
 }
 
-setMethod( "sim" , "ulam" , function(fit,data,...) sim_ulam_new(fit,data,...) )
+setMethod( "sim" , "ulam" , function(fit,data,n=1000,...) sim_ulam_new(fit,data,n=n,...) )
 
 
